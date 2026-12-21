@@ -16,7 +16,6 @@
 
 \- Executed verification queries saved in `queries.sql`.
 
-\- Screenshots stored in `screenshots/` (add exact filenames if you have them).
 
 
 
