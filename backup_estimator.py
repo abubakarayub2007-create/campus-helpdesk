@@ -3,13 +3,12 @@ def read_positive_int(prompt):
         raw = input(prompt).strip()
         try:
             value = int(raw)
+            if value <= 0:
+                print("Error: enter a whole number greater than 0.")
+                continue
+            return value
         except ValueError:
-            print("Invalid input: enter a whole number greater than zero.")
-            continue
-        if value <= 0:
-            print("Invalid input: value must be greater than zero.")
-            continue
-        return value
+            print("Error: enter a valid whole number.")
 
 
 def read_positive_float(prompt):
@@ -17,47 +16,54 @@ def read_positive_float(prompt):
         raw = input(prompt).strip()
         try:
             value = float(raw)
+            if value <= 0:
+                print("Error: enter a number greater than 0.")
+                continue
+            return value
         except ValueError:
-            print("Invalid input: enter a valid number greater than zero.")
-            continue
-        if value <= 0:
-            print("Invalid input: value must be greater than zero.")
-            continue
-        return value
+            print("Error: enter a valid number.")
 
 
 def main():
     print("=== Backup Estimator ===")
-    number_of_files = read_positive_int("Number of files: ")
+    num_files = read_positive_int("Number of files: ")
+    copies = read_positive_int("Number of backup copies: ")
     available_gb = read_positive_float("Available storage (GB): ")
     speed_mbps = read_positive_float("Transfer speed (Mbps): ")
 
-    total_mb = 0.0
-    for file_number in range(1, number_of_files + 1):
-        file_mb = read_positive_float(f"Size of file {file_number} (MB): ")
-        total_mb += file_mb
+    base_mb = 0.0
+    i = 1
+    while i <= num_files:
+        size_mb = read_positive_float(f"Size of file {i} (MB): ")
+        base_mb += size_mb
+        i += 1
 
-    total_gb = total_mb / 1024
-    transfer_seconds = (total_mb * 8) / speed_mbps
+    total_mb = base_mb * copies
+    total_gb = total_mb / 1024.0
+    seconds = (total_mb * 8.0) / speed_mbps
 
-    print(f"\nTotal size (MB): {total_mb:.2f}")
-    print(f"Estimated time (seconds): {transfer_seconds:.2f}")
+    if seconds < 60:
+        category = "short"
+    elif seconds <= 600:
+        category = "moderate"
+    else:
+        category = "long"
+
+    print()
+    print(f"Total size (MB): {total_mb:.2f}")
+    print(f"Estimated time (seconds): {seconds:.2f}")
+    print(f"Transfer category: {category}")
 
     if total_gb <= available_gb:
         remaining_gb = available_gb - total_gb
         print("Storage result: FITS")
         print(f"Remaining GB: {remaining_gb:.2f}")
+        if remaining_gb < 0.1 * available_gb:
+            print("Warning: low remaining storage (under 10% of available space).")
     else:
         shortfall_gb = total_gb - available_gb
         print("Storage result: DOES NOT FIT")
         print(f"Shortfall GB: {shortfall_gb:.2f}")
-
-    if transfer_seconds < 60:
-        print("Transfer category: short")
-    elif transfer_seconds <= 600:
-        print("Transfer category: moderate")
-    else:
-        print("Transfer category: long")
 
 
 if __name__ == "__main__":
